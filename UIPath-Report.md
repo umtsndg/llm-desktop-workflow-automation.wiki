@@ -1,157 +1,73 @@
-# Mini Report — UiPath + Ui.Vision (How They Work, LLM Usage, Recordings, Offline, and Relation to Our Project)
+# UiPath Report
 
-## 1) UiPath: How It Works (Internal Mechanics)
+## 1) How UiPath Works (Internal View)
 
-### 1.1 Workflow-first architecture
-- UiPath Studio is a visual editor that produces **XAML workflows** (Windows Workflow Foundation style).
-- The **Robot** loads the workflow graph and executes activities deterministically (timeouts, retries, exception handling, logging).
+### 1.1 Studio → Workflows
+- UiPath Studio is a low-code authoring tool that produces automation logic as **workflows** (internally stored as workflow definitions such as XAML).
+- The design-time “activities” you drag into the canvas become an executable workflow graph.
 
-### 1.2 UI interaction layers (how elements are found)
-UiPath typically interacts with UI using:
-- **Windows UI Automation (UIA) / accessibility tree** for desktop apps (selectors describe windows + controls).
-- **Browser extension + native messaging host** for Chrome/Edge/Firefox to locate DOM elements and execute actions.
-- **Computer Vision (CV)** (image-based targeting) when selectors are unreliable (Citrix/RDP/remote surfaces).
+### 1.2 Robot → Execution Engine
+- The UiPath Robot runs the workflow deterministically: it executes activities in order, manages variables, handles exceptions/retries/timeouts, and emits logs/telemetry.
 
-### 1.3 Modern UI Automation (UIAutomationNext)
-- Modern activities run parts of UI automation through an **out-of-process host** for isolation/stability.
-- This is why missing/incorrect runtime components can break execution even when Studio opens fine.
+### 1.3 UI Automation Layer (How it finds and clicks things)
+UiPath interacts with applications mainly via:
+- **Selectors (UI tree / accessibility)** for desktop apps: it queries the Windows UI Automation tree and matches elements by attributes.
+- **Browser automation** via a browser extension + native messaging host (for Chrome/Edge/Firefox) to locate DOM elements and perform actions.
+- **Computer Vision (CV)** as a fallback when selectors are unreliable (e.g., remote desktops/Citrix), using image-based detection rather than DOM/UI trees.
 
----
-
-## 2) UiPath: Where LLMs Fit (and where they don’t)
-
-### 2.1 Not used in core “click/type/selectors”
-- Standard UI automation (selectors/CV/OCR-based steps you design) is **not LLM-driven**.
-- It is deterministic matching + OS/browser driver calls.
-
-### 2.2 Used in “GenAI” features and connectors
-UiPath uses LLMs in optional product layers (examples):
-- **Autopilot / GenAI assistants** (prompt → suggestions, workflow generation, text generation).
-- **Integration Service – OpenAI connector** (cloud API calls to OpenAI models inside automations).
-  - Source: UiPath docs (OpenAI connector)  
-    https://docs.uipath.com/integration-service/automation-cloud/latest/user-guide/uipath-openai-openai
-
-**Key point:** LLMs are typically an *add-on* service for generation/extraction—not the core UI driver.
+### 1.4 Recording (How “recording” works internally)
+- UiPath “Recording” captures a user’s actions on screen and converts them into **sequences of UI Automation activities** (low-code) or code for coded automations. :contentReference[oaicite:0]{index=0}
+- There are different recording types (automatic multi-action recording vs manual single-action recording), but the output is still the same idea: **explicit steps + targets** that you can edit and parameterize. :contentReference[oaicite:1]{index=1}
 
 ---
 
-## 3) UiPath: Offline & “Recordings”
+## 2) Where UiPath Uses LLMs (and where it doesn’t)
 
-### 3.1 Does it work offline?
-Often **yes**, if:
-- You run locally (Attended) and don’t rely on cloud services (Orchestrator, cloud AI, external APIs).
-- Required packages are already installed/cached.
+### 2.1 Not in the core “click/type/selectors” engine
+- Classic UI automation (selectors/CV/OCR-based activities you build) is not fundamentally LLM-driven; it’s deterministic matching + driver execution.
 
-### 3.2 What “recording” means in UiPath
-- Recording is mainly a **macro-style authoring aid**: it generates a sequence of activities + selectors.
-- Replay robustness depends on selector quality; UI drift (dynamic IDs/layout changes) can still break replays.
+### 2.2 LLM-backed capabilities exist as add-ons (GenAI / Autopilot / Connectors)
+- **Autopilot (Text-to-Workflow / Text-to-Code)**: you can generate next steps / workflows by prompting Autopilot, which generates automation structure for you to review. :contentReference[oaicite:2]{index=2}
+- **OpenAI integration** (via UiPath Integration Service / marketplace connectors): enables OpenAI activities/connectors so workflows can call LLMs for tasks like generation/summarization/classification, etc. :contentReference[oaicite:3]{index=3}
 
----
-
-## 4) Ui.Vision RPA: How It Works (Internal Mechanics)
-
-### 4.1 Macro engine (Selenium IDE style + flow control)
-- Ui.Vision runs macros consisting of commands (open, click, type, storeText, if/while, etc.).
-- It supports **flow control** (if/else, while, gotoIf) within the macro language.
-  - Source: Ui.Vision manual  
-    https://ui.vision/rpa/docs
-
-### 4.2 Web vs “Real user” interaction modes
-- For web automation it can operate:
-  - via DOM-level actions (Selenium-style)
-  - or **real user simulation** commands like **XClick/XMove** (mouse events that behave like a human click)
-  - Source: XClick docs  
-    https://ui.vision/rpa/docs/xclick
-
-### 4.3 Desktop automation via XModules
-- For image/OCR/desktop-level operations, Ui.Vision uses **XModules** (native helper modules).
-  - Source: XModules overview  
-    https://ui.vision/rpa/x
-
-### 4.4 OCR and local processing
-- Ui.Vision includes **local OCR engines** and states OCR can run locally (no data sent to cloud) for its OCR commands.
-  - Source: OCR docs  
-    https://ui.vision/rpa/docs/ocr
+**Key distinction:** In UiPath, LLMs are usually used to *assist building automations* (Autopilot) or to *process text/data inside an automation* (connectors). They are not the primary mechanism that “drives the mouse.”
 
 ---
 
-## 5) Ui.Vision: LLM Usage (AI Commands) + Recordings
+## 3) Offline Execution and “Recordings”
 
-### 5.1 Built-in AI commands (LLM integration)
-Ui.Vision introduced AI commands such as:
-- **aiPrompt** (LLM text prompting within a macro)
-- **aiScreenXY** and newer “computer use” style AI commands (model-assisted UI actions)
-Ui.Vision’s AI page states these AI commands use **Anthropic Claude API** and require an API key.
-- Source: AI commands overview  
-  https://ui.vision/ai
-- Source: aiPrompt documentation  
-  https://ui.vision/ai/prompt
+### 3.1 Can UiPath run offline?
+- **Attended** runs do not inherently require Orchestrator; you can run published processes locally as long as your process itself doesn’t need the internet (e.g., web calls, cloud AI). :contentReference[oaicite:4]{index=4}
 
-**Important:** This is not the default macro engine; it’s an **optional AI layer** that calls a hosted LLM service.
-
-### 5.2 Recordings in Ui.Vision
-- Ui.Vision is a macro recorder: it records browser steps into a command list and replays them.
-- Users often refine recordings by editing recorded commands, images, and targets (record → edit → replay).
-  - (See also Ui.Vision’s “record/replay” tooling ecosystem pages such as SeeShell docs)  
-    https://ui.vision/seeshell/docs
+### 3.2 Do recordings work offline?
+- If the automation is purely local UI automation and the target applications/resources are available locally, then a recorded workflow can usually be replayed **offline**.
+- Limitations are mostly about **robustness**, not connectivity: UI changes, dynamic selectors, timing issues, or different window states can break replays even offline.
 
 ---
 
-## 6) Ui.Vision: Offline execution & recordings
+## 4) How This Relates to Our Project (LLM-based Desktop Workflow Automation)
 
-### 6.1 Can Ui.Vision run offline?
-- Macros can run locally without cloud services, **but** capabilities depend on:
-  - whether you need **XModules** (desktop/OCR/image commands)
-  - whether you use **AI commands** (these require an internet connection to the LLM API)
-- The Ui.Vision forum includes guidance on offline installation and challenges around XModules offline setup.
-  - Source: offline installation discussion  
-    https://forum.ui.vision/t/offline-use-how-to-install-ui-vision-rpa-on-a-machine-without-internet-access/9270
+### 4.1 What UiPath already covers well
+- A strong deterministic execution engine.
+- Mature UI targeting primitives (selectors, browser extension, CV fallback).
+- Recording as a fast “authoring accelerator” (record → editable step sequence). :contentReference[oaicite:5]{index=5}
 
-### 6.2 Offline vs AI
-- **Recorded macros (selectors/images/OCR) → can be offline**
-- **aiPrompt / AI “computer use” → online** (needs API access)
+### 4.2 What our project is adding (the novelty layer)
+Our project is essentially an **agent + memory** layer on top of UI automation:
 
----
+1) **Prompt (intent)** → LLM interprets goal  
+2) LLM **plans** a sequence of actions/tool calls  
+3) System executes actions on the desktop  
+4) System stores a **recording as a reusable asset** (a “cache” of successful behavior)  
+5) For future prompts, system **retrieves and replays** the best-matching recording first; if replay fails, it falls back to LLM repair/re-planning.
 
-## 7) How These Relate to *Our Project* (LLM-based Desktop Workflow Automation)
+### 4.3 How UiPath maps to our architecture
+- UiPath is strongest at steps (2–3) *after* the workflow is explicit.
+- Autopilot helps partially with step (1–2) (text → workflow scaffolding), but it’s still typically “generate once, then you maintain.”
+- Our focus is **continuous reuse + automatic replay selection + self-healing** (treat recordings as first-class, searchable, and repairable).
 
-### 7.1 Our project goal (what we add)
-We want a system that:
-1) Takes a **natural language task prompt** (intent)
-2) Uses an **LLM to plan actions** (a tool-using agent)
-3) Executes actions on the desktop
-4) **Records the successful workflow**
-5) On future similar prompts, **reuses the recording** (fast + cheap + reliable), with fallback to the agent when the replay fails.
-
-### 7.2 Relationship to UiPath
-- UiPath excels at deterministic execution once the workflow is explicitly defined.
-- LLM usage in UiPath is usually “sidecar” (generation/extraction), not the default driver.
-**What we borrow:**
-- Robust execution primitives, retries/timeouts, clear activity model.
-**What we extend:**
-- Intent-to-plan layer + memory + automatic reuse of successful executions.
-
-### 7.3 Relationship to Ui.Vision
-- Ui.Vision is closer to the “record → replay” idea (macro recorder).
-- It also has explicit AI commands (aiPrompt / AI computer-use features) that resemble agentic assistance.
-**What we borrow:**
-- Fast recording UX, editable step lists, lightweight replay model.
-**What we extend:**
-- Smarter generalization: parameterizing recordings, detecting variants, and auto-repairing steps.
-- A retrieval layer: map new prompts to best-matching past recordings.
-
-### 7.4 Improvement direction (core novelty)
-Compared to both tools, our project’s “thesis hook” is:
-- **LLM as planner + recording as cache**
-- **Self-healing replay**: use multi-signal matching (UIA + OCR + vision) and update stored steps safely
-- **Offline-first option**: keep replay local; only call LLM when needed (and optionally run local models)
+### 4.4 Offline angle in our project
+- We can aim for “offline-first replay”: recordings run locally (fast, cheap, private).
+- Only call an online LLM when needed (or optionally run a local model) — a more explicit “recording as offline cache” strategy than typical UiPath usage.
 
 ---
-
-## 8) Summary Table
-
-| Tool      | Core Engine | Recording | LLM Use | Works Offline via Recordings? |
-|-----------|------------|-----------|---------|-------------------------------|
-| UiPath    | Workflow + selectors + drivers | Yes (authoring aid) | Yes (Autopilot/GenAI connectors; optional) | Often yes (if no cloud dependencies) |
-| Ui.Vision | Macro runner + DOM + XModules | Yes (macro recorder) | Yes (aiPrompt / AI commands via Claude API; optional) | Yes for replay; AI features require internet |
-| Our Project | LLM planner + executor + recording reuse | Yes (first-class “cache”) | Yes (core planning/repair) | Goal: yes (replay offline; LLM only on demand) |
