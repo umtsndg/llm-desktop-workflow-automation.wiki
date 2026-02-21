@@ -3,8 +3,6 @@
 This is the issue template that will be used throught the project. Additions or removals may happen while development.
 
 ```
-# Issue Template
-
 ## Title
 Short and clear description of the task.
 
