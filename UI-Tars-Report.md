@@ -1,4 +1,4 @@
-# UI-TARS – Technical Overview and Evaluation
+# UI-TARS Report
 
 ## 1. How UI-TARS Works
 
