@@ -13,7 +13,7 @@ Use this page as the main entry point to the rest of the documentation.
 - Issue format for tasks → [[Issue-Template|Issue Template]]
 - Tool analyses and reports:
   - [[Bytebot-Report|Bytebot Report]]
-  - [[Openclaw-Report|Clawdbot / OpenClaw Report]]
+  - [[Openclaw-Report|OpenClaw Report]]
   - [[UIPath-Report|UiPath Report]]
   - [[Ui.Vision-Report|UI.Vision Report]]
   - [[UI-Tars-Report|UI-TARS Report]]
@@ -41,16 +41,16 @@ For full requirement details, see [[Project-Requirements|Project Requirements]].
 ## Documentation Structure
 
 - **Core project documents**
-  - [[Project-Requirements|Requirements]] – functional, non-functional, and research requirements.
+  - [[Project-Requirements|Project-Requirements]] – functional, non-functional, and research requirements.
   - [[Project-Plan|Project Plan]] – milestones, deliverables, and success criteria.
   - [[Issue-Template|Issue Template]] – standard template for tracking work.
 
 - **Tool and framework studies**
-  - [[Bytebot-Report|Bytebot]] – virtual desktop agent framework.
-  - [[Openclaw-Report|Clawdbot / OpenClaw]] – LLM → desktop gateway architecture.
-  - [[UIPath-Report|UiPath]] – classic RPA platform and its relation to our design.
-  - [[Ui.Vision-Report|UI.Vision]] – pixel-based desktop automation with optional LLM support.
-  - [[UI-Tars-Report|UI-TARS]] – UI-grounded agent framework and lessons for our system.
+  - [[Bytebot-Report|Bytebot Report]]
+  - [[Openclaw-Report|OpenClaw Report]]
+  - [[UIPath-Report|UiPath Report]]
+  - [[Ui.Vision-Report|UI.Vision Report]]
+  - [[UI-Tars-Report|UI-TARS Report]]
 
 ---
 
