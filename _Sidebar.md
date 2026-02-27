@@ -2,12 +2,12 @@
 
 - [[Home]]
 
-- Project
+## Project
 + [[Project-Requirements|Project Requirements]]
 + [[Project-Plan|Project Plan]]
 + [[Issue-Template|Issue Template]]
 
-- Tool & Framework Reports
+## Tool & Framework Reports
 + [[Bytebot-Report|Bytebot Report]]
 + [[Openclaw-Report|OpenClaw Report]]
 + [[UIPath-Report|UiPath Report]]
